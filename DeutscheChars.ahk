@@ -35,11 +35,13 @@
     antigravityPath := EnvGet("LOCALAPPDATA") "\Programs\Antigravity\Antigravity.exe"
 
     if WinActive("ahk_exe " antigravityExe) {
-        ; Ist im Vordergrund -> Fenster schließen (kein Quit)
-        WinClose("A")
-    } else if WinExist("ahk_exe " antigravityExe) {
-        ; Fenster ist offen, aber im Hintergrund -> in den Vordergrund holen
-        WinActivate("ahk_exe " antigravityExe)
+        ; Ist im Vordergrund -> Fenster minimieren (ausblenden statt schließen)
+        WinMinimize("A")
+    } else if (hwnd := WinExist("ahk_exe " antigravityExe)) {
+        ; Fenster ist minimiert oder im Hintergrund -> einblenden und fokussieren
+        if WinGetMinMax(hwnd) = -1
+            WinRestore(hwnd)
+        WinActivate(hwnd)
     } else {
         ; Kein Fenster offen -> Antigravity öffnen
         if FileExist(antigravityPath)
